@@ -47,8 +47,8 @@ PlasmaCore.Dialog {
     hideOnWindowDeactivate: true
 
     // Ensure minimum dimensions to prevent empty dialog error
-    width: Math.max(rootItem.width, 300)
-    height: Math.max(rootItem.height, 200)
+    width: rootItem.menuWidth
+    height: rootItem.menuHeight
 
     property int iconSize: {
         switch (Plasmoid.configuration.appsIconSize) {
@@ -191,13 +191,18 @@ PlasmaCore.Dialog {
         id: rootItem
         property int widthComputed: root.cellSizeWidth * Plasmoid.configuration.numberColumns + Kirigami.Units.gridUnit * 2
 
-        width: Math.max(widthComputed + Kirigami.Units.gridUnit * 2, 300)
-        height: view.height + searchField.height + footer.height + Kirigami.Units.gridUnit * 3
+        // Size from config-derived values, not from width/height:
+        // PlasmaCore.Dialog resizes mainItem, so reading its live size loops.
+        property int menuWidth: Math.max(widthComputed + Kirigami.Units.gridUnit * 2, 300)
+        property int menuHeight: view.height + searchField.height + footer.height + Kirigami.Units.gridUnit * 3
 
-        Layout.minimumWidth: width
-        Layout.maximumWidth: width
-        Layout.minimumHeight: height
-        Layout.maximumHeight: height
+        width: menuWidth
+        height: menuHeight
+
+        Layout.minimumWidth: menuWidth
+        Layout.maximumWidth: menuWidth
+        Layout.minimumHeight: menuHeight
+        Layout.maximumHeight: menuHeight
 
         focus: true
         onFocusChanged: searchField.focus = true
