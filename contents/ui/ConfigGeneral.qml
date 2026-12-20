@@ -54,6 +54,7 @@ KCM.SimpleKCM {
     property alias cfg_labels2lines: labels2lines.checked
 
     property alias cfg_appsIconSize: appsIconSize.currentIndex
+    property alias cfg_pinnedIconSize: pinnedIconSize.currentIndex
     property alias cfg_docsIconSize: docsIconSize.currentIndex
     property alias cfg_displayPosition: displayPosition.currentIndex
     property alias cfg_showRecentDocuments: showRecentDocuments.checked
@@ -179,8 +180,15 @@ KCM.SimpleKCM {
         }
 
         ComboBox {
+            id: pinnedIconSize
+            Kirigami.FormData.label: i18n("Pinned apps icon size:")
+            Layout.fillWidth: true
+            model: [i18n("Small"),i18n("Medium"),i18n("Large"), i18n("Huge")]
+        }
+
+        ComboBox {
             id: appsIconSize
-            Kirigami.FormData.label: i18n("Apps icon size:")
+            Kirigami.FormData.label: i18n("All apps icon size:")
             Layout.fillWidth: true
             model: [i18n("Small"),i18n("Medium"),i18n("Large"), i18n("Huge")]
         }
@@ -263,7 +271,7 @@ KCM.SimpleKCM {
 
         CheckBox {
             id: footerShowSleep
-            text: i18n("Sleep")
+            text: i18n("Sleep / Suspend")
         }
 
         CheckBox {

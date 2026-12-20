@@ -81,9 +81,25 @@ PlasmaCore.Dialog {
         }
     }
 
+    property int pinnedIconSize: {
+        switch (Plasmoid.configuration.pinnedIconSize) {
+        case 0:
+            return Kirigami.Units.iconSizes.smallMedium;
+        case 1:
+            return Kirigami.Units.iconSizes.medium;
+        case 2:
+            return Kirigami.Units.iconSizes.large;
+        case 3:
+            return Kirigami.Units.iconSizes.huge;
+        default:
+            return Kirigami.Units.iconSizes.medium;
+        }
+    }
+
+    property int allAppsCellHeight: iconSize + Kirigami.Units.largeSpacing
     property int docsCellHeight: Math.max(docsIconSize + Kirigami.Units.largeSpacing * 2,
                                           Math.ceil(appLabelMetrics.height) * 2)
-    property int cellSizeHeight: iconSize + Math.ceil(appLabelMetrics.height) + Kirigami.Units.smallSpacing * 3
+    property int cellSizeHeight: pinnedIconSize + Math.ceil(appLabelMetrics.height) + Kirigami.Units.smallSpacing * 3
     property int cellSizeWidth: Math.max(cellSizeHeight + Kirigami.Units.gridUnit * 2,
                                          Math.round(Kirigami.Units.gridUnit * 7))
 
@@ -502,12 +518,12 @@ PlasmaCore.Dialog {
                 }
 
                 var allAppsHeight = Plasmoid.configuration.showAllApps
-                    ? allAppsTopRow.height + spacing + root.cellSizeHeight * Plasmoid.configuration.numberRows
+                    ? allAppsTopRow.height + spacing + root.allAppsCellHeight * Plasmoid.configuration.numberRows
                     : 0;
 
                 var result = Math.max(page0Height, allAppsHeight);
                 if (result === 0) {
-                    result = allAppsTopRow.height + spacing + root.cellSizeHeight * Plasmoid.configuration.numberRows;
+                    result = allAppsTopRow.height + spacing + root.allAppsCellHeight * Plasmoid.configuration.numberRows;
                 }
                 return result;
             }
@@ -566,7 +582,7 @@ PlasmaCore.Dialog {
                     dropEnabled: Plasmoid.configuration.pinnedSortMode === 0
                     cellWidth: parent.width / Plasmoid.configuration.numberColumns
                     cellHeight: root.cellSizeHeight
-                    iconSize: root.iconSize
+                    iconSize: root.pinnedIconSize
                     onKeyNavUp: {
                         globalFavoritesGrid.focus = false;
                         searchField.focus = true;
@@ -722,7 +738,7 @@ PlasmaCore.Dialog {
                     dragEnabled: false
                     dropEnabled: false
                     cellWidth: width
-                    cellHeight: root.iconSize + Kirigami.Units.largeSpacing
+                    cellHeight: root.allAppsCellHeight
                     iconSize: root.iconSize
                     onKeyNavUp: {
                         searchField.focus = true;

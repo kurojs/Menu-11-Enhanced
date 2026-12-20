@@ -31,14 +31,14 @@ A modern, grid-based application launcher for KDE Plasma 6, designed to feel rig
 
 ### Layout & appearance
 
-- Adjustable app and document icon sizes (Small, Medium, Large, Huge).
+- Separate adjustable icon sizes for pinned apps, the all apps list, and recent documents (Small, Medium, Large, Huge).
 - Configurable grid with 3–15 columns and 1–15 rows.
 - Symmetric grid, list, search, and footer layout.
 - Optional descriptions in the All apps list.
 - Configurable menu position: panel default, centered, or centered above the bottom edge.
 - Custom launcher icon or image.
 - Optional user name and avatar in the footer.
-- Individually toggleable footer buttons: Home, System Settings, Logout, Sleep, Restart, and Shutdown.
+- Individually toggleable footer buttons: Home, System Settings, Logout, Sleep / Suspend, Restart, and Shutdown.
 
 ### Views & ordering
 
@@ -93,7 +93,8 @@ Right-click the launcher and choose **Configure Menu 11 Enhanced** to open the s
 | Setting | Description |
 | --- | --- |
 | **Icon** | Choose the launcher icon or a custom image. |
-| **Apps icon size** | Icon size in the Pinned and All apps views. |
+| **Pinned apps icon size** | Icon size for apps in the pinned grid. |
+| **All apps icon size** | Icon size for apps in the All apps list. |
 | **Default view** | Open the menu on Pinned or on All apps. |
 | **Pinned app order** | Manual, Name (A–Z), or Name (Z–A). |
 | **Show pinned section** | Enable or hide the pinned apps grid. |
@@ -104,7 +105,7 @@ Right-click the launcher and choose **Configure Menu 11 Enhanced** to open the s
 | **Menu position** | Panel default, center, or center bottom. |
 | **Number of columns / rows** | Grid size for the launcher pages. |
 | **Account area** | Toggle the user name and avatar in the footer. |
-| **Footer buttons** | Toggle Home, System Settings, Logout, Sleep, Restart, and Shutdown. |
+| **Footer buttons** | Toggle Home, System Settings, Logout, Sleep / Suspend, Restart, and Shutdown. |
 
 ## Usage
 

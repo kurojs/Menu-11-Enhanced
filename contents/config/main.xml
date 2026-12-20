@@ -11,6 +11,10 @@
       <label></label>
       <default>1</default>
     </entry>
+    <entry name="pinnedIconSize" type="Enum">
+      <label></label>
+      <default>1</default>
+    </entry>
     <entry name="docsIconSize" type="Enum">
       <label></label>
       <default>1</default>
