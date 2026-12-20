@@ -61,45 +61,43 @@ Item {
             }
         }
     }
-    Kirigami.Icon {
-        id: icon
-        y: item.showLabel ? (2 * highlightItemSvg.margins.top) : undefined
+    Column {
+        id: content
+
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: item.showLabel ? undefined : parent.verticalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Kirigami.Units.smallSpacing
 
-        width: iconSize
-        height: width
+        Kirigami.Icon {
+            id: icon
+            anchors.horizontalCenter: parent.horizontalCenter
 
-        animated: false
+            width: iconSize
+            height: width
 
-        source: model.decoration
-    }
+            animated: false
 
-    PlasmaComponents3.Label {
-        id: label
-
-        visible: item.showLabel
-
-        anchors {
-            top: icon.bottom
-            topMargin: Kirigami.Units.smallSpacing
-            left: parent.left
-            leftMargin: highlightItemSvg.margins.left
-            right: parent.right
-            rightMargin: highlightItemSvg.margins.right
+            source: model.decoration
         }
 
-        horizontalAlignment: Text.AlignHCenter
+        PlasmaComponents3.Label {
+            id: label
 
-        maximumLineCount: 1
-        elide: Text.ElideMiddle
-        wrapMode: Text.Wrap
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: item.showLabel
+            width: Math.min(implicitWidth, item.width - Kirigami.Units.largeSpacing * 2)
 
-        color: Kirigami.Theme.textColor
+            horizontalAlignment: Text.AlignHCenter
 
-        font.pointSize: Kirigami.Theme.defaultFont.pointSize //+ 0.5
-        text: ("name" in model ? model.name : model.display)
-        textFormat: Text.PlainText
+            maximumLineCount: 1
+            elide: Text.ElideRight
+
+            color: Kirigami.Theme.textColor
+
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize
+            text: ("name" in model ? model.name : model.display)
+            textFormat: Text.PlainText
+        }
     }
 
 

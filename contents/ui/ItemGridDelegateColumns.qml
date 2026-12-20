@@ -83,9 +83,10 @@ Item {
                 PlasmaComponents3.Label {
                     id: labelList
                     text: ("name" in model ? model.name : model.display)
-                    // Name takes 65% of space ideally
+                    // Name takes 60% of space ideally
                     Layout.fillWidth: true
-                    Layout.preferredWidth: parent.width * 0.65
+                    Layout.preferredWidth: parent.width * 0.6
+                    Layout.alignment: Qt.AlignVCenter
                     elide: Text.ElideRight
                     maximumLineCount: 1
                     color: Kirigami.Theme.textColor
@@ -97,21 +98,24 @@ Item {
                     id: descList
                     text: ("description" in model ? model.description : "")
                     visible: item.showDescriptions && text.length > 0 && text !== model.display
-                    // Description takes 35% of space ideally
+                    // description takes 40% of space ideally, left-aligned in its column
                     Layout.fillWidth: true
-                    Layout.preferredWidth: parent.width * 0.35
+                    Layout.preferredWidth: parent.width * 0.4
                     Layout.minimumWidth: 0
+                    Layout.alignment: Qt.AlignVCenter
                     elide: Text.ElideRight
                     maximumLineCount: 1
                     color: colorWithAlpha(Kirigami.Theme.textColor, 0.6)
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize - 1
-                    horizontalAlignment: Text.AlignRight
+                    horizontalAlignment: Text.AlignLeft
                 }
             }
 
             // Grid View Layout (itemColumns == 2)
             ColumnLayout {
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
                 visible: itemColumns == 2
                 spacing: 0
 

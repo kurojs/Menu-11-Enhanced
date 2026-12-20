@@ -22,7 +22,7 @@ import org.kde.plasma.private.sessions
 
 RowLayout{
 
-    spacing: Kirigami.Units.largeSpacing
+    spacing: Kirigami.Units.smallSpacing
 
     KCoreAddons.KUser {   id: kuser  }
     Logic {   id: logic }
@@ -32,6 +32,7 @@ RowLayout{
     }
 
     RowLayout{
+        visible: Plasmoid.configuration.showUserAvatar || Plasmoid.configuration.showUserName
         Image {
             id: iconUser
             source: {
@@ -39,10 +40,10 @@ RowLayout{
                 if (faceUrl !== "") {
                     return faceUrl
                 }
-                return "file://usr/share/icons/breeze/apps/48/kuser.svg"
+                return "file:///usr/share/icons/breeze/apps/48/kuser.svg"
             }
             cache: false
-            visible: source !== ""
+            visible: Plasmoid.configuration.showUserAvatar && source !== ""
             sourceSize.height: 24
             sourceSize.width: 24
             fillMode: Image.PreserveAspectFit
@@ -56,13 +57,15 @@ RowLayout{
             }
         }
 
-        PlasmaExtras.Heading {
+        PlasmaComponents3.Label {
+            visible: Plasmoid.configuration.showUserName && text.length > 0
             wrapMode: Text.NoWrap
             color: Kirigami.Theme.textColor
-            level: 3
-            font.bold: true
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+            Layout.alignment: Qt.AlignVCenter
             text: qsTr(kuser.fullName)
-            
+
             MouseArea {
                 cursorShape: Qt.PointingHandCursor
                 anchors.fill: parent
@@ -73,11 +76,11 @@ RowLayout{
 
 
     PlasmaComponents3.ToolButton {
+        visible: Plasmoid.configuration.footerShowHome
         icon.width: 24
         icon.height: 24
         icon.name:  "user-home"
         
-        Layout.leftMargin: 10
         PlasmaComponents3.ToolTip.delay: 1000
         PlasmaComponents3.ToolTip.timeout: 1000
         PlasmaComponents3.ToolTip.visible: hovered
@@ -87,10 +90,10 @@ RowLayout{
     }
 
     PlasmaComponents3.ToolButton {
+        visible: Plasmoid.configuration.footerShowSettings
         icon.width: 24
         icon.height: 24
         icon.name:  "configure"
-        Layout.leftMargin: 10
         PlasmaComponents3.ToolTip.delay: 1000
         PlasmaComponents3.ToolTip.timeout: 1000
         PlasmaComponents3.ToolTip.visible: hovered
@@ -108,21 +111,20 @@ RowLayout{
         icon.height: 24
         icon.name: "system-lock-screen"
         
-        Layout.rightMargin: 10
         PlasmaComponents3.ToolTip.delay: 1000
         PlasmaComponents3.ToolTip.timeout: 1000
         PlasmaComponents3.ToolTip.visible: hovered
         PlasmaComponents3.ToolTip.text: i18n("Logout")
-        visible: sessionManager.canLock
+        visible: Plasmoid.configuration.footerShowLogout && sessionManager.canLock
         
         onClicked: sessionManager.requestLogout()
     }
     
     PlasmaComponents3.ToolButton {
+        visible: Plasmoid.configuration.footerShowSleep
         icon.width: 24
         icon.height: 24
         icon.name:  "system-suspend"
-        Layout.rightMargin: 10
         PlasmaComponents3.ToolTip.delay: 1000
         PlasmaComponents3.ToolTip.timeout: 1000
         PlasmaComponents3.ToolTip.visible: hovered
@@ -132,10 +134,10 @@ RowLayout{
     }
 
     PlasmaComponents3.ToolButton {
+        visible: Plasmoid.configuration.footerShowReboot
         icon.width: 24
         icon.height: 24
         icon.name:  "system-reboot"
-        Layout.rightMargin: 10
         PlasmaComponents3.ToolTip.delay: 1000
         PlasmaComponents3.ToolTip.timeout: 1000
         PlasmaComponents3.ToolTip.visible: hovered
@@ -145,10 +147,10 @@ RowLayout{
     }
     
     PlasmaComponents3.ToolButton {
+        visible: Plasmoid.configuration.footerShowShutdown
         icon.width: 24
         icon.height: 24
         icon.name:  "system-shutdown"
-        Layout.rightMargin: 10
         PlasmaComponents3.ToolTip.delay: 1000
         PlasmaComponents3.ToolTip.timeout: 1000
         PlasmaComponents3.ToolTip.visible: hovered

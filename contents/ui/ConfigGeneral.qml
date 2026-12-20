@@ -58,6 +58,19 @@ KCM.SimpleKCM {
     property alias cfg_displayPosition: displayPosition.currentIndex
     property alias cfg_showRecentDocuments: showRecentDocuments.checked
     property alias cfg_showDescriptions: showDescriptions.checked
+    property alias cfg_showPinned: showPinned.checked
+    property alias cfg_showAllApps: showAllApps.checked
+    property alias cfg_startView: startView.currentIndex
+    property alias cfg_pinnedSortMode: pinnedSortMode.currentIndex
+
+    property alias cfg_showUserName: showUserName.checked
+    property alias cfg_showUserAvatar: showUserAvatar.checked
+    property alias cfg_footerShowHome: footerShowHome.checked
+    property alias cfg_footerShowSettings: footerShowSettings.checked
+    property alias cfg_footerShowLogout: footerShowLogout.checked
+    property alias cfg_footerShowSleep: footerShowSleep.checked
+    property alias cfg_footerShowReboot: footerShowReboot.checked
+    property alias cfg_footerShowShutdown: footerShowShutdown.checked
 
     Kirigami.FormLayout {
         anchors.left: parent.left
@@ -179,6 +192,32 @@ KCM.SimpleKCM {
             model: [i18n("Small"),i18n("Medium"),i18n("Large"), i18n("Huge")]
         }
 
+        ComboBox {
+            id: startView
+            Kirigami.FormData.label: i18n("Default view:")
+            Layout.fillWidth: true
+            model: [i18n("Pinned"), i18n("All apps")]
+        }
+
+        CheckBox {
+            id: showPinned
+            Kirigami.FormData.label: i18n("Show pinned section:")
+            text: i18n("Enable")
+        }
+
+        ComboBox {
+            id: pinnedSortMode
+            Kirigami.FormData.label: i18n("Pinned app order:")
+            Layout.fillWidth: true
+            model: [i18n("Manual"), i18n("Name (A–Z)"), i18n("Name (Z–A)")]
+        }
+
+        CheckBox {
+            id: showAllApps
+            Kirigami.FormData.label: i18n("Show all apps page:")
+            text: i18n("Enable")
+        }
+
         CheckBox {
             id: showRecentDocuments
             Kirigami.FormData.label: i18n("Show recent documents:")
@@ -191,6 +230,55 @@ KCM.SimpleKCM {
             text: i18n("Enable")
         }
 
+        Item {
+            Kirigami.FormData.isSection: true
+        }
+
+        CheckBox {
+            id: showUserName
+            Kirigami.FormData.label: i18n("Account area:")
+            text: i18n("Show user name")
+        }
+
+        CheckBox {
+            id: showUserAvatar
+            text: i18n("Show user avatar")
+        }
+
+        CheckBox {
+            id: footerShowHome
+            Kirigami.FormData.label: i18n("Footer buttons:")
+            text: i18n("Personal folder")
+        }
+
+        CheckBox {
+            id: footerShowSettings
+            text: i18n("System settings")
+        }
+
+        CheckBox {
+            id: footerShowLogout
+            text: i18n("Logout")
+        }
+
+        CheckBox {
+            id: footerShowSleep
+            text: i18n("Sleep")
+        }
+
+        CheckBox {
+            id: footerShowReboot
+            text: i18n("Restart")
+        }
+
+        CheckBox {
+            id: footerShowShutdown
+            text: i18n("Shutdown")
+        }
+
+        Item {
+            Kirigami.FormData.isSection: true
+        }
 
         ComboBox {
 

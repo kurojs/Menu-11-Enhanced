@@ -264,7 +264,7 @@ FocusScope {
                 boundsBehavior: Flickable.StopAtBounds
 
                 delegate: (itemColumns == 1 && !forceListDelegate) ? aItemGridDelegate :  aItemGridDelegate2
-                highlight:  Rectangle { color: Qt.rgba(0.9, 0.9, 0.9, 0.1); radius: 6 }
+                highlight:  Rectangle { color: colorWithAlpha(Kirigami.Theme.textColor, 0.12); radius: Kirigami.Units.smallSpacing }
 
                 highlightFollowsCurrentItem: true
                 highlightMoveDuration: 0

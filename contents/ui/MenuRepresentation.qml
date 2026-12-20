@@ -26,6 +26,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components 3.0 as PC3
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker 0.1 as Kicker
+import org.kde.kitemmodels 1.0 as KItemModels
 import org.kde.kquickcontrolsaddons
 
 import org.kde.kirigami as Kirigami
@@ -80,8 +81,11 @@ PlasmaCore.Dialog {
         }
     }
 
-    property int cellSizeHeight: iconSize + Kirigami.Units.gridUnit * 2 + (2 * Math.max(highlightItemSvg.margins.top + highlightItemSvg.margins.bottom, highlightItemSvg.margins.left + highlightItemSvg.margins.right))
-    property int cellSizeWidth: cellSizeHeight + Kirigami.Units.gridUnit
+    property int docsCellHeight: Math.max(docsIconSize + Kirigami.Units.largeSpacing * 2,
+                                          Math.ceil(appLabelMetrics.height) * 2)
+    property int cellSizeHeight: iconSize + Math.ceil(appLabelMetrics.height) + Kirigami.Units.smallSpacing * 3
+    property int cellSizeWidth: Math.max(cellSizeHeight + Kirigami.Units.gridUnit * 2,
+                                         Math.round(Kirigami.Units.gridUnit * 7))
 
     property bool searching: (searchField.text != "")
 
@@ -92,7 +96,7 @@ PlasmaCore.Dialog {
             view.currentIndex = 2;
         } else {
 
-            view.currentIndex = 0;
+            view.currentIndex = initialPageIndex();
         }
     }
     onVisibleChanged: {
@@ -102,7 +106,35 @@ PlasmaCore.Dialog {
             y = pos.y;
             reset();
         } else {
-            view.currentIndex = 0;
+            view.currentIndex = initialPageIndex();
+        }
+    }
+
+    function hasPinnedPage() {
+        return Plasmoid.configuration.showPinned || Plasmoid.configuration.showRecentDocuments;
+    }
+
+    function initialPageIndex() {
+        var showPage0 = hasPinnedPage();
+        var showPage1 = Plasmoid.configuration.showAllApps;
+
+        if (Plasmoid.configuration.startView === 1 && showPage1) {
+            return 1;
+        }
+        if (showPage0) {
+            return 0;
+        }
+        if (showPage1) {
+            return 1;
+        }
+        return 0;
+    }
+
+    function ensureValidPage() {
+        if (view.currentIndex === 0 && !hasPinnedPage()) {
+            view.currentIndex = initialPageIndex();
+        } else if (view.currentIndex === 1 && !Plasmoid.configuration.showAllApps) {
+            view.currentIndex = initialPageIndex();
         }
     }
 
@@ -129,7 +161,7 @@ PlasmaCore.Dialog {
     function reset() {
         searchField.text = "";
         searchField.focus = true;
-        view.currentIndex = 0;
+        view.currentIndex = initialPageIndex();
         globalFavoritesGrid.currentIndex = -1;
         documentsGrid.currentIndex = -1;
         allAppsGrid.currentIndex = -1;
@@ -194,7 +226,7 @@ PlasmaCore.Dialog {
         // Size from config-derived values, not from width/height:
         // PlasmaCore.Dialog resizes mainItem, so reading its live size loops.
         property int menuWidth: Math.max(widthComputed + Kirigami.Units.gridUnit * 2, 300)
-        property int menuHeight: view.height + searchField.height + footer.height + Kirigami.Units.gridUnit * 3
+        property int menuHeight: view.height + searchField.height + footer.height + Kirigami.Units.gridUnit * 2 + Kirigami.Units.largeSpacing
 
         width: menuWidth
         height: menuHeight
@@ -206,6 +238,41 @@ PlasmaCore.Dialog {
 
         focus: true
         onFocusChanged: searchField.focus = true
+
+        property bool page0HasContent: Plasmoid.configuration.showPinned || Plasmoid.configuration.showRecentDocuments
+
+        KItemModels.KSortFilterProxyModel {
+            id: sortedFavoritesModel
+            sourceModel: rootModel.favoritesModel
+            sortRoleName: "display"
+            sortOrder: Plasmoid.configuration.pinnedSortMode === 2 ? Qt.DescendingOrder : Qt.AscendingOrder
+
+            readonly property var favoritesModel: sourceModel
+            property var trigger: function(row, actionId, argument) {
+                var sourceIndex = mapToSource(index(row, 0));
+                return sourceModel.trigger(sourceIndex.row, actionId, argument);
+            }
+            property var isFavorite: function(id) {
+                return sourceModel.isFavorite(id);
+            }
+        }
+
+        Connections {
+            target: Plasmoid.configuration
+
+            function onShowPinnedChanged() { ensureValidPage(); }
+            function onShowAllAppsChanged() { ensureValidPage(); }
+            function onShowRecentDocumentsChanged() { ensureValidPage(); }
+            function onStartViewChanged() {
+                if (!root.searching) {
+                    view.currentIndex = initialPageIndex();
+                }
+            }
+            function onPinnedSortModeChanged() {
+                setModels();
+                globalFavoritesGrid.currentIndex = -1;
+            }
+        }
 
         Plasma5Support.DataSource {
             id: executable
@@ -242,6 +309,12 @@ PlasmaCore.Dialog {
             font: dummyHeading.font
         }
 
+        TextMetrics {
+            id: appLabelMetrics
+            font: Kirigami.Theme.defaultFont
+            text: "Ag"
+        }
+
         PC3.TextField {
             id: searchField
             anchors {
@@ -254,17 +327,19 @@ PlasmaCore.Dialog {
             }
             focus: true
             placeholderText: i18n("Type here to search ...")
-            topPadding: 10
-            bottomPadding: 10
-            leftPadding: Kirigami.Units.gridUnit + Kirigami.Units.iconSizes.small
+            topPadding: 6
+            bottomPadding: 6
+            leftPadding: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing * 4
             text: ""
             font.pointSize: Kirigami.Theme.defaultFont.pointSize
 
             background: Rectangle {
-                color: Kirigami.Theme.backgroundColor
-                radius: 20
+                color: colorWithAlpha(Kirigami.Theme.textColor, 0.04)
+                radius: Kirigami.Units.smallSpacing
                 border.width: 1
-                border.color: colorWithAlpha(Kirigami.Theme.textColor, 0.05)
+                border.color: searchField.activeFocus
+                    ? colorWithAlpha(Kirigami.Theme.highlightColor, 0.8)
+                    : colorWithAlpha(Kirigami.Theme.textColor, 0.15)
             }
 
             onTextChanged: runnerModel.query = text
@@ -412,7 +487,30 @@ PlasmaCore.Dialog {
             }
 
             width: rootItem.widthComputed / 0.1
-            height: (root.cellSizeHeight * Plasmoid.configuration.numberRows) + (topRow.height * 2) + ((docsIconSize + Kirigami.Units.largeSpacing) * 5) + (3 * Kirigami.Units.largeSpacing)
+            height: {
+                var spacing = Kirigami.Units.largeSpacing;
+                var page0Height = 0;
+
+                if (Plasmoid.configuration.showPinned) {
+                    page0Height += topRow.height + spacing + root.cellSizeHeight * Plasmoid.configuration.numberRows;
+                }
+                if (Plasmoid.configuration.showRecentDocuments) {
+                    if (page0Height > 0) {
+                        page0Height += spacing;
+                    }
+                    page0Height += recentRow.height + spacing + root.docsCellHeight * 3;
+                }
+
+                var allAppsHeight = Plasmoid.configuration.showAllApps
+                    ? allAppsTopRow.height + spacing + root.cellSizeHeight * Plasmoid.configuration.numberRows
+                    : 0;
+
+                var result = Math.max(page0Height, allAppsHeight);
+                if (result === 0) {
+                    result = allAppsTopRow.height + spacing + root.cellSizeHeight * Plasmoid.configuration.numberRows;
+                }
+                return result;
+            }
 
             // PAGE 1
             Column {
@@ -425,20 +523,21 @@ PlasmaCore.Dialog {
 
                 RowLayout {
                     id: topRow
+                    visible: Plasmoid.configuration.showPinned
                     width: parent.width
                     height: butttonActionAllApps.implicitHeight
                     Kirigami.Icon {
                         source: 'bookmarks'
-                        implicitHeight: Kirigami.Units.iconSizes.smallMedium
-                        implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                        implicitHeight: Kirigami.Units.iconSizes.small
+                        implicitWidth: Kirigami.Units.iconSizes.small
                     }
 
-                    PlasmaExtras.Heading {
+                    PC3.Label {
                         id: headLabelFavorites
-                        color: colorWithAlpha(Kirigami.Theme.textColor, 0.8)
-                        level: 5
+                        color: colorWithAlpha(Kirigami.Theme.textColor, 0.7)
                         text: i18n("Pinned")
-                        font.weight: Font.Bold
+                        Layout.leftMargin: Kirigami.Units.smallSpacing
+                        font.weight: Font.DemiBold
                     }
 
                     Item {
@@ -447,8 +546,10 @@ PlasmaCore.Dialog {
 
                     PC3.ToolButton {
                         id: butttonActionAllApps
+                        visible: Plasmoid.configuration.showAllApps
                         icon.name: "go-next"
                         text: i18n("All apps")
+                        flat: true
                         onClicked: {
                             view.currentIndex = 1;
                         }
@@ -457,17 +558,12 @@ PlasmaCore.Dialog {
 
                 ItemGridView {
                     id: globalFavoritesGrid
+                    visible: Plasmoid.configuration.showPinned
                     width: parent.width
-                    height: {
-                        if (Plasmoid.configuration.showRecentDocuments) {
-                            return root.cellSizeHeight * Plasmoid.configuration.numberRows;
-                        } else {
-                            return view.height - topRow.height - Kirigami.Units.largeSpacing - Kirigami.Units.gridUnit;
-                        }
-                    }
+                    height: root.cellSizeHeight * Plasmoid.configuration.numberRows
                     itemColumns: 1
-                    dragEnabled: true
-                    dropEnabled: true
+                    dragEnabled: Plasmoid.configuration.pinnedSortMode === 0
+                    dropEnabled: Plasmoid.configuration.pinnedSortMode === 0
                     cellWidth: parent.width / Plasmoid.configuration.numberColumns
                     cellHeight: root.cellSizeHeight
                     iconSize: root.iconSize
@@ -491,22 +587,22 @@ PlasmaCore.Dialog {
                 }
 
                 RowLayout {
+                    id: recentRow
                     visible: Plasmoid.configuration.showRecentDocuments
                     width: parent.width
                     height: butttonActionAllApps.implicitHeight
 
                     Kirigami.Icon {
                         source: 'tag-recents'
-                        implicitHeight: Kirigami.Units.iconSizes.smallMedium
-                        implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                        implicitHeight: Kirigami.Units.iconSizes.small
+                        implicitWidth: Kirigami.Units.iconSizes.small
                     }
 
-                    PlasmaExtras.Heading {
-                        color: colorWithAlpha(Kirigami.Theme.textColor, 0.8)
-                        level: 5
+                    PC3.Label {
+                        color: colorWithAlpha(Kirigami.Theme.textColor, 0.7)
                         text: i18n("Recent documents")
                         Layout.leftMargin: Kirigami.Units.smallSpacing
-                        font.weight: Font.Bold
+                        font.weight: Font.DemiBold
                     }
 
                     Item {
@@ -514,9 +610,20 @@ PlasmaCore.Dialog {
                     }
 
                     PC3.ToolButton {
+                        visible: !Plasmoid.configuration.showPinned && Plasmoid.configuration.showAllApps
+                        icon.name: "go-next"
+                        text: i18n("All apps")
+                        flat: true
+                        onClicked: {
+                            view.currentIndex = 1;
+                        }
+                    }
+
+                    PC3.ToolButton {
                         id: butttonActionRecentMore
                         icon.name: "go-next"
                         text: i18n("Show more")
+                        flat: true
                         onClicked: {
                             executable.checkDolphin();
                             if (executable.dolphinRunning) {
@@ -539,8 +646,8 @@ PlasmaCore.Dialog {
                     itemColumns: 2
                     dragEnabled: true
                     dropEnabled: true
-                    cellWidth: (width - Kirigami.Units.gridUnit) / 2
-                    cellHeight: docsIconSize + Kirigami.Units.largeSpacing * 2
+                    cellWidth: (width - Kirigami.Units.largeSpacing) / 2
+                    cellHeight: root.docsCellHeight
                     iconSize: docsIconSize
                     clip: true
                     handleTriggerManually: true
@@ -579,16 +686,15 @@ PlasmaCore.Dialog {
 
                     Kirigami.Icon {
                         source: 'view-grid'
-                        implicitHeight: Kirigami.Units.iconSizes.smallMedium
-                        implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                        implicitHeight: Kirigami.Units.iconSizes.small
+                        implicitWidth: Kirigami.Units.iconSizes.small
                     }
 
-                    PlasmaExtras.Heading {
-                        color: colorWithAlpha(Kirigami.Theme.textColor, 0.8)
-                        level: 5
+                    PC3.Label {
+                        color: colorWithAlpha(Kirigami.Theme.textColor, 0.7)
                         text: i18n("All apps")
                         Layout.leftMargin: Kirigami.Units.smallSpacing
-                        font.weight: Font.Bold
+                        font.weight: Font.DemiBold
                     }
 
                     Item {
@@ -596,8 +702,10 @@ PlasmaCore.Dialog {
                     }
 
                     PC3.ToolButton {
+                        visible: rootItem.page0HasContent
                         icon.name: 'go-previous'
-                        text: i18n("Pinned")
+                        text: Plasmoid.configuration.showPinned ? i18n("Pinned") : i18n("Recent")
+                        flat: true
                         onClicked: {
                             view.currentIndex = 0;
                         }
@@ -607,7 +715,7 @@ PlasmaCore.Dialog {
                 ItemGridView {
                     id: allAppsGrid
                     width: parent.width
-                    height: view.height - allAppsTopRow.height - Kirigami.Units.largeSpacing - Kirigami.Units.gridUnit
+                    height: view.height - allAppsTopRow.height - Kirigami.Units.largeSpacing
                     itemColumns: 1
                     forceListDelegate: true
                     showDescriptions: Plasmoid.configuration.showDescriptions
@@ -651,7 +759,7 @@ PlasmaCore.Dialog {
         PlasmaExtras.PlasmoidHeading {
             id: footer
             contentWidth: parent.width
-            contentHeight: Kirigami.Units.gridUnit * 3
+            contentHeight: Math.round(Kirigami.Units.gridUnit * 2.5)
             anchors.bottom: parent.bottom
             position: PC3.ToolBar.Footer
 
@@ -692,7 +800,9 @@ PlasmaCore.Dialog {
     }
 
     function setModels() {
-        globalFavoritesGrid.model = globalFavorites;
+        globalFavoritesGrid.model = Plasmoid.configuration.pinnedSortMode === 0
+            ? globalFavorites
+            : sortedFavoritesModel;
         allAppsGrid.model = rootModel.modelForRow(2);
         documentsGrid.model = rootModel.modelForRow(1);
     }

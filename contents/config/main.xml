@@ -99,5 +99,53 @@
         <label>Show application descriptions</label>
         <default>true</default>
       </entry>
+      <entry name="showPinned" type="Bool">
+        <label>Show pinned applications section</label>
+        <default>true</default>
+      </entry>
+      <entry name="showAllApps" type="Bool">
+        <label>Show all applications page</label>
+        <default>true</default>
+      </entry>
+      <entry name="startView" type="Enum">
+        <label>Default view when opening the menu (0 = pinned, 1 = all apps)</label>
+        <default>0</default>
+      </entry>
+      <entry name="pinnedSortMode" type="Enum">
+        <label>Pinned application order (0 = manual, 1 = name A-Z, 2 = name Z-A)</label>
+        <default>0</default>
+      </entry>
+      <entry name="showUserName" type="Bool">
+        <label>Show user name in footer</label>
+        <default>true</default>
+      </entry>
+      <entry name="showUserAvatar" type="Bool">
+        <label>Show user avatar in footer</label>
+        <default>true</default>
+      </entry>
+      <entry name="footerShowHome" type="Bool">
+        <label>Show personal folder button in footer</label>
+        <default>true</default>
+      </entry>
+      <entry name="footerShowSettings" type="Bool">
+        <label>Show settings button in footer</label>
+        <default>true</default>
+      </entry>
+      <entry name="footerShowLogout" type="Bool">
+        <label>Show logout button in footer</label>
+        <default>true</default>
+      </entry>
+      <entry name="footerShowSleep" type="Bool">
+        <label>Show sleep button in footer</label>
+        <default>true</default>
+      </entry>
+      <entry name="footerShowReboot" type="Bool">
+        <label>Show restart button in footer</label>
+        <default>true</default>
+      </entry>
+      <entry name="footerShowShutdown" type="Bool">
+        <label>Show shutdown button in footer</label>
+        <default>true</default>
+      </entry>
   </group>
 </kcfg>
